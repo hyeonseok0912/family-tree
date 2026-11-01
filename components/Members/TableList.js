@@ -122,7 +122,7 @@ export default function TableList({
                             onClick={() => setSelectedMember(m)}
                             className={styles.nameBtn}
                           >
-                            {m.name}
+                            {m.name}{m.hanja ? ` (${m.hanja})` : ""}
                           </button>
                         </td>
                         <td>{formatGender(m.gender)}</td>
@@ -162,7 +162,7 @@ export default function TableList({
                           onClick={() => setSelectedMember(m)}
                           className={styles.nameBtn}
                         >
-                          {m.name}
+                          {m.name}{m.hanja ? ` (${m.hanja})` : ""}
                         </button>
                       </div>
                       <div className="row">

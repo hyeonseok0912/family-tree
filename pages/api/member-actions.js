@@ -32,8 +32,8 @@ export default async function handler(req,res){
    assertCanManage(user,member,'delete');
    if(member.deleted_at)throw new HttpError(409,'이미 삭제된 구성원입니다.');
    const children=await descendants(client,member.id);
-   const allChildren=await client.query('SELECT 1 FROM family_members WHERE parent_id=$1 LIMIT 1',[member.id]);
-   if(allChildren.rowCount||member.spouseList.length)throw new HttpError(409,`연결된 자녀 또는 배우자가 있습니다. 일반 삭제 대신 병합이나 관계 정리를 사용해주세요. (활성 후손 ${children.length}명, 배우자 ${member.spouseList.length}명)`);
+   // Keep deleted children's parent links for history and parent-first restoration.
+   if(children.length||member.spouseList.length)throw new HttpError(409,`연결된 활성 자녀 또는 배우자가 있습니다. 일반 삭제 대신 병합이나 관계 정리를 사용해주세요. (활성 후손 ${children.length}명, 배우자 ${member.spouseList.length}명)`);
    if(typeof body.reason!=='string'||(!body.reason.trim()||body.reason.length>1000))throw new HttpError(400,'삭제 사유를 입력해주세요.');
    const updated=await client.query('UPDATE family_members SET deleted_at=now(),deleted_by=$1,deletion_reason=$2,updated_by=$1,updated_at=now() WHERE id=$3 RETURNING *',[user.id,body.reason.trim(),member.id]);
    await audit(client,user.id,'DELETE','family_members',member.id,member,updated.rows[0],body.reason.trim());

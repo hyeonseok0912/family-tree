@@ -105,7 +105,7 @@ export default function TreeView({
 
   return (
     <div className={styles.treeContainer}>
-      {hasSearch&&!loading&&<section className={styles.searchResults} aria-label="가계도 검색 결과"><p>검색 결과 {matches.length}명 · 인물을 선택하면 가계도에서 강조합니다.</p>{matches.slice(0,50).map(member=><button key={member.id} onClick={()=>onShowInTree(member.id)}>{member.name} · {member.generation}세 · #{member.id}</button>)}{matches.length>50&&<p>앞의 50명을 표시했습니다. 이름 또는 연도 범위를 좁혀주세요.</p>}</section>}
+      {hasSearch&&!loading&&<section className={styles.searchResults} aria-label="가계도 검색 결과"><p>검색 결과 {matches.length}명 · 인물을 선택하면 가계도에서 강조합니다.</p>{matches.slice(0,50).map(member=><button key={member.id} onClick={()=>onShowInTree(member.id)}>{member.name}{member.hanja ? ` (${member.hanja})` : ""} · {member.generation}세 · #{member.id}</button>)}{matches.length>50&&<p>앞의 50명을 표시했습니다. 이름 또는 연도 범위를 좁혀주세요.</p>}</section>}
       <ExportButtons targetRef={treeRef} fileName="family_tree" />
 
       <div ref={treeRef}>
