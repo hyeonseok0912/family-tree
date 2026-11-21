@@ -66,6 +66,7 @@ export default function TableList({
   const indexOfFirst = indexOfLast - itemsPerPage;
   const currentMembers = members.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(members.length / itemsPerPage);
+  const hasSearch = !!(searchQuery?.name || searchQuery?.startYear || searchQuery?.endYear);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -89,8 +90,12 @@ export default function TableList({
       ) : error ? <p role="alert">{error} <button onClick={()=>setRetry(value=>value+1)}>다시 불러오기</button></p> : (
         <>
           <div className={styles.tableWrapper}>
-            <h2>📜 손씨 가계도 구성원 목록</h2>
-            <br />
+            <div className={styles.listHeader}>
+              <h2>📜 손씨 가계도 구성원 목록</h2>
+              <p className={styles.memberCount} role="status">
+                {hasSearch ? "검색 결과" : "전체"} {members.length.toLocaleString("ko-KR")}명
+              </p>
+            </div>
 
             {/* 데스크톱 테이블 */}
             {!isMobile && (

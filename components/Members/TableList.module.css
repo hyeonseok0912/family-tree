@@ -10,6 +10,26 @@
   font-size: 0.95rem;
 }
 
+.listHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.listHeader h2 {
+  margin: 0;
+}
+
+.memberCount {
+  margin: 0 0 0 auto;
+  color: #555;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
 .table th,
 .table td {
   border: 1px solid #ccc;
