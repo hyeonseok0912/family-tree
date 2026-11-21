@@ -101,6 +101,7 @@ export default function TableList({
                     <th>성별</th>
                     <th>출생</th>
                     <th>세대</th>
+                    <th>부(父) 성명</th>
                     <th>족보 보기</th>
                   </tr>
                 </thead>
@@ -108,7 +109,7 @@ export default function TableList({
                   {currentMembers.length === 0 ? (
                     <tr>
                       <td
-                        colSpan="5"
+                        colSpan="6"
                         style={{ textAlign: "center", padding: "20px" }}
                       >
                         조건에 맞는 구성원이 없습니다.
@@ -128,6 +129,7 @@ export default function TableList({
                         <td>{formatGender(m.gender)}</td>
                         <td>{formatDate(m.birth_date,m.birth_date_precision)}</td>
                         <td>{m.generation}</td>
+                        <td>{m.parent_name || "미상"}</td>
                         <td>
                           <button
                             onClick={() => {
@@ -176,6 +178,10 @@ export default function TableList({
                       <div className="row">
                         <span className={styles.label}>세대</span>{" "}
                         {m.generation}
+                      </div>
+                      <div className="row">
+                        <span className={styles.label}>부(父) 성명</span>{" "}
+                        {m.parent_name || "미상"}
                       </div>
                       <div className="row">
                         <span className={styles.label}>족보</span>{" "}
