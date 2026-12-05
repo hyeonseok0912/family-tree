@@ -19,6 +19,7 @@
   transition: box-shadow 0.2s ease;
 }
 .orgNode:hover { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+.femaleBranch { background-color: #fce7ef; }
 .name, .hanja { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .generation { color: blue; font-style: italic; }
 .root { cursor: default; }

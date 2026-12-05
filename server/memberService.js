@@ -17,6 +17,9 @@ export async function validateMember(client,body,user,previous){
  if(typeof body.name!=='string'||!body.name.trim()||body.name.length>20)throw new HttpError(400,'이름을 1~20자로 입력해주세요.');
  if(body.hanja&& (typeof body.hanja!=='string'||body.hanja.length>20))throw new HttpError(400,'한자는 20자 이하로 입력해주세요.');
  if(body.gender&&!['M','F'].includes(body.gender))throw new HttpError(400,'성별 값이 올바르지 않습니다.');
+ const rawOrder=body.birth_order===undefined?previous?.birth_order:body.birth_order;
+ const birthOrder=rawOrder==null||rawOrder===''?null:positive(rawOrder,'출생 순서');
+ if(rawOrder!=null&&rawOrder!==''&& !['number','string'].includes(typeof rawOrder))throw new HttpError(400,'출생 순서 값이 올바르지 않습니다.');
  if(body.notes&& (typeof body.notes!=='string'||body.notes.length>10000))throw new HttpError(400,'비고는 10000자 이하로 입력해주세요.');
  let birth,death;try{birth=dates.parseDateInput(body.birth_date,body.birth_date_precision);death=dates.parseDateInput(body.death_date,body.death_date_precision);}catch(error){throw new HttpError(400,error.message);}
  if(!dates.datesInOrder(birth,death))throw new HttpError(400,'사망일은 출생일보다 빠를 수 없습니다.');
@@ -34,7 +37,7 @@ export async function validateMember(client,body,user,previous){
  let motherName=nullable(body.mother_nm);
  if(motherId){const mother=(await client.query('SELECT * FROM spouse WHERE id=$1 AND husband_id=$2',[motherId,parentId])).rows[0];if(!mother)throw new HttpError(400,'선택한 어머니가 부모의 배우자가 아닙니다.');motherName=mother.spouse_nm;}
  else if(motherName&&parentId){const matches=(await client.query('SELECT * FROM spouse WHERE husband_id=$1 AND spouse_nm=$2',[parentId,motherName])).rows;if(matches.length===1)motherId=matches[0].id;}
- return {name:body.name.trim(),hanja:nullable(body.hanja),gender:nullable(body.gender),birth_date:birth.date,birth_date_precision:birth.precision,death_date:death.date,death_date_precision:death.precision,generation,parent_id:parentId,mother_nm:motherName,mother_spouse_id:motherId,notes:nullable(body.notes),spouses,children};
+ return {name:body.name.trim(),hanja:nullable(body.hanja),gender:nullable(body.gender),birth_order:birthOrder,birth_date:birth.date,birth_date_precision:birth.precision,death_date:death.date,death_date_precision:death.precision,generation,parent_id:parentId,mother_nm:motherName,mother_spouse_id:motherId,notes:nullable(body.notes),spouses,children};
 }
 function assertManageable(user,member){try{assertCanManage(user,member,'update');return true;}catch{return false;}}
 export async function saveSpouses(client,id,spouses,user){
@@ -64,10 +67,10 @@ export async function saveMember(client,body,user,id=null){
  if(previous?.deleted_at)throw new HttpError(409,'삭제된 구성원은 복원 후 수정해주세요.');
  assertCanManage(user,previous,id?'update':'create');
  const data=await validateMember(client,body,user,previous);
- const keys=['name','hanja','gender','birth_date','death_date','generation','parent_id','mother_nm','notes','mother_spouse_id','birth_date_precision','death_date_precision'];
+ const keys=['name','hanja','gender','birth_date','death_date','generation','parent_id','mother_nm','notes','mother_spouse_id','birth_date_precision','death_date_precision','birth_order'];
  const values=keys.map(key=>data[key]);
- if(id)await client.query(`UPDATE family_members SET ${keys.map((key,i)=>`${key}=$${i+1}`).join(',')},updated_by=$13,updated_at=now() WHERE id=$14`,[...values,user.id,id]);
- else{id=(await client.query(`INSERT INTO family_members(${keys.join(',')},created_by,updated_by) VALUES(${keys.map((_,i)=>`$${i+1}`).join(',')},$13,$13) RETURNING id`,[...values,user.id])).rows[0].id;}
+ if(id)await client.query(`UPDATE family_members SET ${keys.map((key,i)=>`${key}=$${i+1}`).join(',')},updated_by=$${keys.length+1},updated_at=now() WHERE id=$${keys.length+2}`,[...values,user.id,id]);
+ else{id=(await client.query(`INSERT INTO family_members(${keys.join(',')},created_by,updated_by) VALUES(${keys.map((_,i)=>`$${i+1}`).join(',')},$${keys.length+1},$${keys.length+1}) RETURNING id`,[...values,user.id])).rows[0].id;}
  await saveSpouses(client,id,data.spouses,user);
  if(previous&&previous.generation!==data.generation){
   // Ancestor rows are cycle-checked; calculate depth from the new parent rather than trusting client generations.

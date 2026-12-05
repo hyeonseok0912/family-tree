@@ -15,6 +15,7 @@ const initialData = {
   name: "",
   hanja: "",
   gender: "M",
+  birth_order: "",
   birth_date: "",
   death_date: "",
   generation: "",
@@ -175,6 +176,8 @@ export default function ModalNew({ onClose, onCreated }) {
               { value: "F", label: "여" },
             ]}
           />
+          <FormField label="출생 순서 (선택)" name="birth_order" type="number" value={formData.birth_order} onChange={handleChange} placeholder="1=첫째, 2=둘째, 3=셋째…" />
+          <p>생년월일이 없거나 미상인 형제끼리는 출생 순서가 빠를수록 가계도 오른쪽에 표시합니다.</p>
           <DateInput label="출생" name="birth_date" value={formData.birth_date} precision={formData.birth_date_precision} onChange={({date,precision})=>setFormData(prev=>({...prev,birth_date:date||'',birth_date_precision:precision}))} />
           <DateInput label="사망" name="death_date" value={formData.death_date} precision={formData.death_date_precision} onChange={({date,precision})=>setFormData(prev=>({...prev,death_date:date||'',death_date_precision:precision}))} />
 

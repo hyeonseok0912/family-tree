@@ -8,6 +8,7 @@ function sortTreeMembers(members) {
   }
   const date = m => m.birth_date && m.birth_date_precision !== 'UNKNOWN' ? String(m.birth_date).slice(0, 10) : null;
   const gender = m => m.gender === 'M' ? 0 : m.gender === 'F' ? 1 : 2;
+  const birthOrder = m => Number.isInteger(Number(m.birth_order)) && Number(m.birth_order) > 0 ? Number(m.birth_order) : null;
   const result = [];
   for (const siblings of groups.values()) {
     // Use a single rule for each year to keep sorting transitive when precision differs.
@@ -22,6 +23,11 @@ function sortTreeMembers(members) {
           const day = ad.localeCompare(bd);
           if (day) return day;
         }
+      }
+      if (!ad && !bd) {
+        const ao = birthOrder(a), bo = birthOrder(b);
+        if ((ao != null) !== (bo != null)) return ao != null ? -1 : 1;
+        if (ao != null && bo != null && ao !== bo) return ao - bo;
       }
       return gender(a) - gender(b) || Number(a.id) - Number(b.id);
     };

@@ -181,6 +181,10 @@ export default function ModalDetail({ member, onClose, onUpdated, isAdmin, onSho
               </td>
             </tr>
             <tr>
+              <th>출생 순서</th>
+              <td className={styles.notesCell}>{localMember.birth_order ? `${localMember.birth_order}번째` : "미상"}</td>
+            </tr>
+            <tr>
               <th>출생</th>
               <td className={styles.notesCell}>
                 {formatDate(localMember.birth_date,localMember.birth_date_precision)}

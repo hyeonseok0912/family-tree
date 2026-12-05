@@ -1,7 +1,7 @@
 import styles from './AdminLayout.module.css';
 import {useState} from 'react';
 import {memberAction} from './DeletedMembers';
-const labels={name:'이름',hanja:'한자',gender:'성별',birth_date:'출생일',birth_date_precision:'출생일 정확도',death_date:'사망일',death_date_precision:'사망일 정확도',parent_id:'부모 ID',mother_nm:'어머니 이름',mother_spouse_id:'어머니 관계 ID',generation:'세대',notes:'비고'};
+const labels={birth_order:'출생 순서',name:'이름',hanja:'한자',gender:'성별',birth_date:'출생일',birth_date_precision:'출생일 정확도',death_date:'사망일',death_date_precision:'사망일 정확도',parent_id:'부모 ID',mother_nm:'어머니 이름',mother_spouse_id:'어머니 관계 ID',generation:'세대',notes:'비고'};
 export default function MergeMembers({onChanged}){
  const [target,setTarget]=useState(''),[source,setSource]=useState(''),[preview,setPreview]=useState(null),[choices,setChoices]=useState({}),[reason,setReason]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
  const inspect=async()=>{setBusy(true);setPreview(null);try{setPreview(await memberAction({action:'merge-preview',id:target,source_id:source}));setChoices({});setStatus('');}catch(error){setStatus(error.message);}finally{setBusy(false);}};

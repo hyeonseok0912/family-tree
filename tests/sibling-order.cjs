@@ -11,4 +11,13 @@ const input=[m(1,'M'),m(2,'M'),m(3,'F'),m(4,'M',null,'UNKNOWN',2)];
 assert.deepEqual(rightToLeft(input.slice(0,3)),[1,2,3]);
 assert.deepEqual(sortTreeMembers(input).filter(m=>m.parent_id===1).map(m=>m.id),[3,2,1]);
 assert.deepEqual(input.map(m=>m.id),[1,2,3,4]);
+const ranked = (id, order, gender='M', date=null, precision=date?'DAY':'UNKNOWN') => ({...m(id,gender,date,precision),birth_order:order});
+assert.deepEqual(rightToLeft([ranked(1,3),ranked(2,1,'F'),ranked(3,2)]),[2,3,1]);
+assert.deepEqual(rightToLeft([ranked(1,null),ranked(2,'2'),ranked(3,1,'F','1900-01-01','UNKNOWN')]),[3,2,1]);
+assert.deepEqual(rightToLeft([ranked(1,1,'M','2000-01-01'),ranked(2,2,'F','1900-01-01'),ranked(3,1)]),[2,1,3]);
+assert.deepEqual(rightToLeft([ranked(1,2,'F'),ranked(2,2,'M'),ranked(3,null)]),[2,1,3]);
+// Input order must not change the result when dates and ranks are mixed.
+const mixed=[ranked(1,2),ranked(2,1,'F'),ranked(3,3,'M','1900-01-01'),ranked(4,null)];
+assert.deepEqual(rightToLeft(mixed),[3,2,1,4]);
+assert.deepEqual(rightToLeft(mixed.slice().reverse()),[3,2,1,4]);
 console.log('PASS: sibling birth dates, missing dates, partial years, gender ties and stable groups');

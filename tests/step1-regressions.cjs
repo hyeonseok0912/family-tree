@@ -59,6 +59,27 @@ async function load(relativePath, overrides = {}) {
   assert.equal(selected.id, 20);
   console.log('PASS: chart escapes names, ignores root and selects first/last members');
 
+  const ColoredChart = await load('components/Tree/ChartRenderer.js', {
+    './ChartRenderer.module.css': { orgNode: 'card', femaleBranch: 'female-branch', highlightnode: 'highlight' },
+  });
+  const branchMembers = [
+    { id: 5, parent_id: '4', gender: 'M', name: '증손', generation: 4 },
+    { id: 1, gender: 'M', name: '아버지', generation: 1 },
+    { id: 2, parent_id: 1, gender: 'F', name: '딸', generation: 2 },
+    { id: 3, parent_id: 1, gender: 'M', name: '아들', generation: 2 },
+    { id: 4, parent_id: '2', name: '손자', generation: 3 },
+    { id: 6, parent_id: 3, gender: 'M', name: '조카', generation: 3 },
+    { id: 7, parent_id: 999, gender: 'F', name: '독립 여성', generation: 1 },
+  ];
+  const colored = ColoredChart({ members: branchMembers, highlightedId: 5, onSelect() {}, onReady() {} });
+  const cards = new Map(colored.props.children[1].filter(node => node.type === 'button').map(node => [String(node.props['data-id']), node]));
+  for (const id of ['2', '4', '5', '7']) assert.ok(cards.get(id).props.className.includes('female-branch'));
+  for (const id of ['1', '3', '6']) assert.ok(!cards.get(id).props.className.includes('female-branch'));
+  assert.ok(cards.get('5').props.className.includes('highlight'));
+  const reset = ColoredChart({ members: branchMembers.map(m => ({ ...m, gender: 'M' })), onSelect() {}, onReady() {} });
+  assert.ok(reset.props.children[1].every(node => !node.props.className.includes('female-branch')));
+  console.log('PASS: female cards and all descendants share color; other branches stay unchanged, highlighting survives and changed members recalculate');
+
   const Wrapper = await load('components/Tree/TreeScrollWrapper.js');
   const wrapper = Wrapper({ members, wrapperRef: { current: null }, isDragging: { current: false }, setSelectedMember: (member) => { selected = member; } });
   wrapper.props.children.props.children.props.onSelect(members[0]);

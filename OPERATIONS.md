@@ -13,6 +13,10 @@ npm run dev
 
 ## DB 설치 및 변경
 
+출생 순서 기능은 `004-birth-order.sql`이 필요합니다. 로컬에서는 `npm run db:migrate`를 실행합니다. 운영 배포 시에는 운영 DB를 백업하고 `node scripts/database.cjs migrate --url-file .private/production-database-url.txt`를 실행한 뒤 새 코드를 배포합니다. 기존 구성원의 출생 순서는 미입력(NULL) 상태로 유지됩니다.
+
+출생 순서는 구성원 추가·수정에서 1=첫째, 2=둘째처럼 선택 입력합니다. 가계도에서는 생년월일이 있는 형제를 먼저 기존 날짜 기준으로 정렬하고, 생년월일이 없거나 미상인 형제들끼리는 출생 순서가 빠른 인물을 오른쪽에 배치합니다. 순서가 미입력인 인물은 입력된 인물보다 왼쪽에 배치하며, 동률은 기존 성별·ID 기준을 유지합니다.
+
 ```powershell
 npm run db:migrate
 ```

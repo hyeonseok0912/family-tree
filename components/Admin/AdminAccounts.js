@@ -6,7 +6,7 @@ import styles from './AdminLayout.module.css';
 const statuses={PENDING:'승인 대기',ACTIVE:'승인',SUSPENDED:'정지',REJECTED:'거절'};
 const actions={CREATE:'등록',UPDATE:'수정',DELETE:'삭제',RESTORE:'복원',MERGE:'병합',REGISTER:'가입 신청',APPROVE:'가입 승인',ADMIN_CREATE:'계정 등록',ADMIN_UPDATE:'계정 수정',ADMIN_DELETE:'계정 삭제',PASSWORD_RESET:'비밀번호 초기화',PASSWORD_CHANGE:'비밀번호 변경',RESET_PASSWORD:'비밀번호 초기화',ASSIGN_OWNER:'등록자 지정'};
 const entities={member:'구성원',family_member:'구성원',admin:'계정',admin_user:'계정',admin_users:'계정',family_members:'구성원',admin_memo:'관리자 메모'};
-const fields={name:'이름',hanja:'한자',gender:'성별',birth_date:'출생일',death_date:'사망일',generation:'세대',parent_id:'부모 ID',mother_nm:'어머니',notes:'비고',display_name:'계정 이름',username:'아이디',role:'역할',status:'상태',permissions:'권한',created_by:'등록자 ID',updated_by:'수정자 ID'};
+const fields={birth_order:'출생 순서',name:'이름',hanja:'한자',gender:'성별',birth_date:'출생일',death_date:'사망일',generation:'세대',parent_id:'부모 ID',mother_nm:'어머니',notes:'비고',display_name:'계정 이름',username:'아이디',role:'역할',status:'상태',permissions:'권한',created_by:'등록자 ID',updated_by:'수정자 ID'};
 function valueText(value){if(value==null)return '-';if(typeof value==='object')return JSON.stringify(value);return String(value);}
 function Changes({log}){
  const before=log.before_data||{},after=log.after_data||{};

@@ -3,7 +3,7 @@ import pool from '../../server/db_pg';
 import { assertMutation,requireUser,assertCanManage,assertSuper,sendError,HttpError,audit,tokenHash } from '../../server/auth';
 import { lockFamily,memberSnapshot,descendants,saveMember,validateMember } from '../../server/memberService';
 const fingerprint=(...values)=>tokenHash(JSON.stringify(values));
-const fields=['name','hanja','gender','birth_date','birth_date_precision','death_date','death_date_precision','parent_id','mother_nm','mother_spouse_id','generation','notes'];
+const fields=['birth_order','name','hanja','gender','birth_date','birth_date_precision','death_date','death_date_precision','parent_id','mother_nm','mother_spouse_id','generation','notes'];
 
 export default async function handler(req,res){
  let client,transaction=false;

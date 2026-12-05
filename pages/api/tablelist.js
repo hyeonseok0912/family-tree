@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   try {
     let query = `
     SELECT
-      f.id,f.name,f.hanja,f.gender,f.birth_date,f.birth_date_precision,f.death_date,f.death_date_precision,f.generation,f.parent_id,
+      f.id,f.name,f.hanja,f.gender,f.birth_order,f.birth_date,f.birth_date_precision,f.death_date,f.death_date_precision,f.generation,f.parent_id,
       p.name AS parent_name
     FROM family_members f
     LEFT JOIN family_members p ON f.parent_id = p.id

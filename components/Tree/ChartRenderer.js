@@ -4,6 +4,26 @@ import treeLayout from "../../utils/treeLayout.cjs";
 
 export default function ChartRenderer({ members, highlightedId, onSelect, onReady }) {
   const layout = useMemo(() => treeLayout.layoutTree(members), [members]);
+  const femaleBranchIds = useMemo(() => {
+    const childrenByParent = new Map();
+    const pending = [];
+    for (const member of members) {
+      if (member.gender === "F") pending.push(String(member.id));
+      if (member.parent_id != null) {
+        const parentId = String(member.parent_id);
+        if (!childrenByParent.has(parentId)) childrenByParent.set(parentId, []);
+        childrenByParent.get(parentId).push(String(member.id));
+      }
+    }
+    const ids = new Set();
+    for (let index = 0; index < pending.length; index++) {
+      const id = pending[index];
+      if (ids.has(id)) continue;
+      ids.add(id);
+      for (const childId of childrenByParent.get(id) || []) pending.push(childId);
+    }
+    return ids;
+  }, [members]);
 
   useEffect(() => { onReady(); }, [layout, onReady]);
 
@@ -19,7 +39,7 @@ export default function ChartRenderer({ members, highlightedId, onSelect, onRead
         return member ? (
           <button key={node.id} type="button" data-id={node.id}
             aria-label={`${member.name} 상세정보`} title={`${member.name}${member.hanja ? ` (${member.hanja})` : ""}`}
-            className={`${styles.orgNode} ${highlighted ? styles.highlightnode : ""}`}
+            className={`${styles.orgNode} ${femaleBranchIds.has(node.id) ? styles.femaleBranch : ""} ${highlighted ? styles.highlightnode : ""}`}
             style={position} onClick={() => onSelect(member)}>
             <span className={styles.name}>{member.name}</span>
             {member.hanja && <span className={styles.hanja}>({member.hanja})</span>}

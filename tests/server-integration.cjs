@@ -32,7 +32,7 @@ function response(){return {statusCode:200,headers:{},setHeader(k,v){this.header
   await client.query(`CREATE TABLE family_members(id serial PRIMARY KEY,name varchar(20),hanja varchar(20),gender char(1),birth_date date,death_date date,generation integer,parent_id integer REFERENCES family_members(id),mother_nm varchar(80),notes text,created_at timestamp DEFAULT now(),updated_at timestamp DEFAULT now());
    CREATE TABLE spouse(id serial PRIMARY KEY,husband_id integer REFERENCES family_members(id),spouse_nm varchar(80),order_no integer,created_at timestamp DEFAULT now(),updated_at timestamp DEFAULT now());
    CREATE TABLE admin_memo(id integer PRIMARY KEY,content text);`);
-  for(const file of ['000-core-schema.sql','001-admin-system.sql','002-member-safety.sql','003-admin-lifecycle.sql'])await client.query(fs.readFileSync(path.join(root,'migrations',file),'utf8'));
+  for(const file of ['000-core-schema.sql','001-admin-system.sql','002-member-safety.sql','003-admin-lifecycle.sql','004-birth-order.sql'])await client.query(fs.readFileSync(path.join(root,'migrations',file),'utf8'));
   const db={query:async(sql,values)=>{
    if(sql==='BEGIN')return client.query('SAVEPOINT api_call');
    if(sql==='COMMIT')return client.query('RELEASE SAVEPOINT api_call');
@@ -87,6 +87,15 @@ function response(){return {statusCode:200,headers:{},setHeader(k,v){this.header
   await assert.rejects(()=>saveMember(db,{...base,parent_id:grandchild.id},admin,parent.id),/후손/);
   await assert.rejects(()=>saveMember(db,{...base,birth_date:'2023-02-29'},admin),/날짜/);
   console.log('PASS: server owns generation calculation, ownership guard, descendant-cycle and invalid-date rejection');
+  const ordered=await saveMember(db,{...base,name:'ordered',birth_order:'2'},admin);
+  assert.equal(ordered.birth_order,2);
+  const changedOrder=await saveMember(db,{...ordered,birth_order:'1',spouseList:[]},admin,ordered.id);
+  assert.equal(changedOrder.birth_order,1);
+  const {birth_order:ignoredOrder,...oldPayload}=changedOrder;
+  assert.equal((await saveMember(db,{...oldPayload,spouseList:[]},admin,ordered.id)).birth_order,1,'omitted field preserves existing order');
+  assert.equal((await saveMember(db,{...changedOrder,birth_order:'',spouseList:[]},admin,ordered.id)).birth_order,null);
+  for(const birth_order of [0,-1,1.5,'first',true,[],2147483648])await assert.rejects(()=>saveMember(db,{...base,birth_order},admin),/출생 순서/);
+  console.log('PASS: birth order create/update/clear, backward-compatible omission and invalid-value rejection');
   const changed=await saveMember(db,{...parent,generation:5,spouseList:[]},admin,parent.id);
   assert.equal(changed.generation,5);assert.equal((await memberSnapshot(db,grandchild.id)).generation,7);
   const wife=(await memberSnapshot(db,child.id)).spouseList[0];
