@@ -11,9 +11,15 @@ function sortTreeMembers(members) {
   const birthOrder = m => Number.isInteger(Number(m.birth_order)) && Number(m.birth_order) > 0 ? Number(m.birth_order) : null;
   const result = [];
   for (const siblings of groups.values()) {
+    const useBirthOrder = siblings.some(member => !date(member));
     // Use a single rule for each year to keep sorting transitive when precision differs.
     const partialYears = new Set(siblings.filter(m => date(m) && ['YEAR', 'LEGACY'].includes(m.birth_date_precision)).map(m => date(m).slice(0, 4)));
     const priority = (a, b) => {
+      if (useBirthOrder) {
+        const ao = birthOrder(a), bo = birthOrder(b);
+        if ((ao != null) !== (bo != null)) return ao != null ? -1 : 1;
+        if (ao != null && bo != null && ao !== bo) return ao - bo;
+      }
       const ad = date(a), bd = date(b);
       if (!!ad !== !!bd) return ad ? -1 : 1;
       if (ad && bd) {
@@ -23,11 +29,6 @@ function sortTreeMembers(members) {
           const day = ad.localeCompare(bd);
           if (day) return day;
         }
-      }
-      if (!ad && !bd) {
-        const ao = birthOrder(a), bo = birthOrder(b);
-        if ((ao != null) !== (bo != null)) return ao != null ? -1 : 1;
-        if (ao != null && bo != null && ao !== bo) return ao - bo;
       }
       return gender(a) - gender(b) || Number(a.id) - Number(b.id);
     };
